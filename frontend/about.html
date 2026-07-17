@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Documentation & Architecture</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <!-- Mermaid Diagram Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'forest' });
+    </script>
+    <style>
+        .doc-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .doc-section h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border-card);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .diagram-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-card);
+            margin: 1rem 0;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+
+        .diagram-container pre {
+            background: transparent;
+        }
+
+        .tab-menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-card);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #F5F2EB;
+            border-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+            animation: zoom-in 0.25s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Settings Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn">☀️</button>
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn">📺</button>
+    </div>
+
+    <div class="subpage-container" style="max-width: 1000px;">
+        <header class="back-header">
+            <a href="index.html" class="btn-wood" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">🏰 Return to Keep</a>
+            <h2 class="subpage-title">Technical Documentation</h2>
+            <div style="width: 130px;"></div>
+        </header>
+
+        <main class="glass-card" style="padding: 2rem;">
+            
+            <!-- Documentation Navigation Tab Menu -->
+            <div class="tab-menu">
+                <button class="tab-btn active" onclick="switchTab('tab-overview')">Overview</button>
+                <button class="tab-btn" onclick="switchTab('tab-flowchart')">Flowchart</button>
+                <button class="tab-btn" onclick="switchTab('tab-dfd')">DFD</button>
+                <button class="tab-btn" onclick="switchTab('tab-usecase')">Use Case</button>
+                <button class="tab-btn" onclick="switchTab('tab-class')">Class Diagram</button>
+                <button class="tab-btn" onclick="switchTab('tab-er')">ER Diagram</button>
+            </div>
+
+            <!-- TAB: OVERVIEW -->
+            <div id="tab-overview" class="tab-content active doc-section">
+                <h3>Project Overview</h3>
+                <p style="line-height:1.6; margin-bottom:1rem;">
+                    **Knight Guard** is a chess-themed educational puzzle game designed to visualize the **Backtracking recursive algorithm**. By implementing a constrained version of the classic Knight's Tour, players can see how an AI searches, makes decisions, hits dead ends, and rewinds its steps to find a path that covers the entire board.
+                </p>
+                
+                <h4 style="font-weight:800; margin-top:1.5rem; margin-bottom:0.5rem; text-transform:uppercase;">Core Game Mechanics:</h4>
+                <ul style="margin-left: 1.5rem; line-height: 1.6; margin-bottom: 1.5rem;">
+                    <li><strong>Kingdom Chessboard</strong>: Grid sizing changes from 5x5 (Easy) up to 8x8 (Hard) and custom dimensions.</li>
+                    <li><strong>L-Shape Movement</strong>: The Knight travels exclusively using standard L-shape coordinates.</li>
+                    <li><strong>Protect the Safe Tiles</strong>: The Knight must visit all clean tiles while avoiding generated enemy obstacles.</li>
+                    <li><strong>AI Backtracking Auto-Solver</strong>: A visual debugger executes backtracking, flashing cells green on visit and flashing them red on backtracking.</li>
+                </ul>
+
+                <h4 style="font-weight:800; text-transform:uppercase; margin-bottom:0.5rem;">Algorithm Specifications:</h4>
+                <p style="line-height:1.6; margin-bottom:1rem;">
+                    Pure depth-first backtracking has a time complexity of <strong>O(8^(N^2))</strong>, which makes large boards slow to solve. To keep response times under 10ms, this application leverages **Warnsdorff's Heuristic**: order the candidate tiles by their onward degree (available branches) in ascending order.
+                </p>
+            </div>
+
+            <!-- TAB: FLOWCHART -->
+            <div id="tab-flowchart" class="tab-content doc-section">
+                <h3>System Flowchart</h3>
+                <p style="margin-bottom:1rem; font-size:0.9rem; color:var(--text-muted);">
+                    Demonstrates the state progression loop of the backtracking algorithm.
+                </p>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                    graph TD
+                        A[Start Solver at x,y] --> B{Visited == Target?}
+                        B -- Yes --> C[Return Success / Final Path]
+                        B -- No --> D[Get Next L-Moves Offsets]
+                        D --> E[Sort Moves using Warnsdorff Degree]
+                        E --> F{Any Valid Moves Left?}
+                        F -- Yes --> G[Select Next Tile nx,ny]
+                        G --> H[Mark Visited & Push Stack]
+                        H --> I[Recurse solveTour nx,ny]
+                        I --> J{Recurse Success?}
+                        J -- Yes --> K[Return True]
+                        J -- No --> L[Mark Unvisited / Pop Stack]
+                        L --> M[Flashing Red: Backtrack]
+                        M --> F
+                        F -- No --> N[Return False / Stuck]
+                    </pre>
+                </div>
+            </div>
+
+            <!-- TAB: DFD -->
+            <div id="tab-dfd" class="tab-content doc-section">
+                <h3>Data Flow Diagram (Level 1 DFD)</h3>
+                <p style="margin-bottom:1rem; font-size:0.9rem; color:var(--text-muted);">
+                    Tracks data flows between the Player (User), Frontend UI Controller, Java Backend Service, and Database Store.
+                </p>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                    graph LR
+                        U[Player] -->|Select level / Click move| UI[Frontend UI Controller]
+                        UI -->|Fetch REST Request| B[Java REST Controller]
+                        B -->|Execute Algorithm| S[Game Service]
+                        S -->|Trace steps logged| B
+                        B -->|JSON Response payload| UI
+                        S -->|Insert player score| DB[(H2 In-Memory DB)]
+                        DB -->|Fetch top scores| S
+                    </pre>
+                </div>
+            </div>
+
+            <!-- TAB: USECASE -->
+            <div id="tab-usecase" class="tab-content doc-section">
+                <h3>Use Case Diagram</h3>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                    left-to-right direction
+                    actor Player as "Player (User)"
+                    rectangle KnightGuardApp {
+                        usecase UC1 as "Start Game Campaign"
+                        usecase UC2 as "Perform L-Moves"
+                        usecase UC3 as "Trigger Auto-Solver"
+                        usecase UC4 as "Review Step-by-Step Backtracking"
+                        usecase UC5 as "Inspect Stack Trace & Code Highlight"
+                        usecase UC6 as "Submit High Score"
+                        usecase UC7 as "View Royal Leaderboard"
+                    }
+                    Player --> UC1
+                    Player --> UC2
+                    Player --> UC3
+                    Player --> UC4
+                    Player --> UC5
+                    Player --> UC6
+                    Player --> UC7
+                    </pre>
+                </div>
+            </div>
+
+            <!-- TAB: CLASS DIAGRAM -->
+            <div id="tab-class" class="tab-content doc-section">
+                <h3>Backend Class Diagram</h3>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                    classDiagram
+                        class GameController {
+                            +startGame(StartRequest) ResponseEntity
+                            +makeMove(MoveRequest) ResponseEntity
+                            +getHint(SessionRequest) ResponseEntity
+                            +backtrack(SessionRequest) ResponseEntity
+                            +submitScore(ScoreRequest) ResponseEntity
+                        }
+                        class GameService {
+                            -Map activeSessions
+                            +startSession(size, x, y) GameSession
+                            +makeMove(sessionId, x, y) Map
+                            +getHint(sessionId) KnightMove
+                            +solveBacktracking(sessionId) BacktrackResult
+                            +saveScore(username, size, moves, time, coins, score) Score
+                        }
+                        class GameSession {
+                            +String sessionId
+                            +Board board
+                            +boolean[][] visited
+                            +List path
+                            +int currentX
+                            +int currentY
+                            +int score
+                        }
+                        class Board {
+                            +int size
+                            +int startX
+                            +int startY
+                            +List enemies
+                            +List coins
+                        }
+                        class KnightBacktracking {
+                            -int size
+                            -boolean[][] visited
+                            +runSolver(x, y) BacktrackResult
+                            -solve(x, y, count) boolean
+                        }
+                        class Score {
+                            +Long id
+                            +String playerName
+                            +int score
+                            +int moves
+                        }
+
+                        GameController --> GameService
+                        GameService --> GameSession
+                        GameSession --> Board
+                        GameService --> KnightBacktracking
+                        GameService --> Score
+                    </pre>
+                </div>
+            </div>
+
+            <!-- TAB: ER DIAGRAM -->
+            <div id="tab-er" class="tab-content doc-section">
+                <h3>Entity Relationship (ER) Diagram</h3>
+                <p style="margin-bottom:1rem; font-size:0.9rem; color:var(--text-muted);">
+                    Data architecture showing relational structures inside the H2 database schemas.
+                </p>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                    erDiagram
+                        PLAYERS {
+                            bigint id PK
+                            varchar username
+                            int highScore
+                            timestamp createdAt
+                        }
+                        SCORES {
+                            bigint id PK
+                            varchar playerName
+                            int boardSize
+                            int moves
+                            int timeSpent
+                            int coinsCollected
+                            int score
+                            boolean solvedByAlgorithm
+                            timestamp timestamp
+                        }
+                        PLAYERS ||--o{ SCORES : has
+                    </pre>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="assets/js/ui.js"></script>
+    <script>
+        function switchTab(tabId) {
+            // Deactivate all
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+            // Activate chosen
+            const btn = document.querySelector(`button[onclick="switchTab('${tabId}')"]`);
+            if (btn) btn.classList.add("active");
+
+            const content = document.getElementById(tabId);
+            if (content) content.classList.add("active");
+            
+            if (window.KnightGuardUI) {
+                window.KnightGuardUI.playClick();
+            }
+        }
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            window.KnightGuardUI.init();
+        });
+    </script>
+</body>
+</html>

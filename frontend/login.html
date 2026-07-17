@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Sanctuary Login</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <style>
+        .auth-container {
+            width: 100%;
+            max-width: 450px;
+            margin: 2rem auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .auth-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-card);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.8rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-main);
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(185deg, #8B4513 0%, #5C2E0B 100%);
+            color: #F5F2EB;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-family: var(--font-main);
+            font-size: 1rem;
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--accent-glow);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .alert-box {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .alert-error {
+            background: rgba(198, 40, 40, 0.15);
+            border: 1px solid var(--backtrack-color);
+            color: #ef5350;
+        }
+
+        .alert-success {
+            background: rgba(46, 125, 50, 0.15);
+            border: 1px solid var(--visited-color);
+            color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Settings Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn">☀️</button>
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn">📺</button>
+    </div>
+
+    <div class="landing-container">
+        <!-- Main Form Card -->
+        <main class="glass-card auth-container">
+            <header style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 2.2rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-main);">Sanctuary Gates</h2>
+                <p style="font-size: 0.95rem; color: var(--text-muted);">Enter the castle files to track your royal campaign high scores</p>
+            </header>
+
+            <div class="auth-toggle">
+                <button id="toggle-login" class="toggle-btn active">Sign In</button>
+                <button id="toggle-register" class="toggle-btn">Register</button>
+            </div>
+
+            <div id="alert" class="alert-box"></div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group">
+                    <label for="username">Knight Name</label>
+                    <input type="text" id="username" class="form-input" placeholder="e.g. Galahad" required minlength="3">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label for="password">Castle Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required minlength="5">
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn-wood" style="width: 100%;">🛡 Enter Sanctuary</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="index.html" style="font-size: 0.9rem; font-weight: 600; text-decoration: underline; color: var(--primary);">Return to Outer Keep</a>
+            </div>
+        </main>
+    </div>
+
+    <!-- UI & API Scripts -->
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script>
+        let isLoginMode = true;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            window.KnightGuardUI.init();
+
+            // Check if already logged in, redirect
+            if (localStorage.getItem("loggedInUser")) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const loginToggle = document.getElementById("toggle-login");
+            const registerToggle = document.getElementById("toggle-register");
+            const submitBtn = document.getElementById("submit-btn");
+
+            loginToggle.addEventListener("click", () => {
+                window.KnightGuardUI.playClick();
+                isLoginMode = true;
+                loginToggle.classList.add("active");
+                registerToggle.classList.remove("active");
+                submitBtn.textContent = "🛡 Enter Sanctuary";
+                clearAlert();
+            });
+
+            registerToggle.addEventListener("click", () => {
+                window.KnightGuardUI.playClick();
+                isLoginMode = false;
+                registerToggle.classList.add("active");
+                loginToggle.classList.remove("active");
+                submitBtn.textContent = "⚔ Pledge Allegiance";
+                clearAlert();
+            });
+        });
+
+        function showAlert(message, type = "error") {
+            const alertBox = document.getElementById("alert");
+            alertBox.textContent = message;
+            alertBox.style.display = "block";
+            alertBox.className = `alert-box alert-${type}`;
+        }
+
+        function clearAlert() {
+            const alertBox = document.getElementById("alert");
+            alertBox.style.display = "none";
+            alertBox.textContent = "";
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            window.KnightGuardUI.playClick();
+            clearAlert();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (isLoginMode) {
+                const res = await window.KnightGuardAPI.login(username, password);
+                if (res.success) {
+                    showAlert("Authentication successful! Loading keep...", "success");
+                    localStorage.setItem("loggedInUser", JSON.stringify({
+                        username: res.username,
+                        highScore: res.highScore || 0
+                    }));
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1000);
+                } else {
+                    showAlert(res.message || "Failed to login. Please try again.");
+                }
+            } else {
+                const res = await window.KnightGuardAPI.register(username, password);
+                if (res.success) {
+                    showAlert("Registration successful! Logging in...", "success");
+                    // Auto-login after registration
+                    localStorage.setItem("loggedInUser", JSON.stringify({
+                        username: res.username,
+                        highScore: 0
+                    }));
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1000);
+                } else {
+                    showAlert(res.message || "Failed to register. Username might be taken.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

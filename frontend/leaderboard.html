@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Royal Leaderboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <style>
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            color: var(--text-main);
+        }
+
+        .leaderboard-table th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-card);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .leaderboard-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-card);
+            font-size: 1rem;
+        }
+
+        .leaderboard-table tr:hover td {
+            background-color: var(--border-card);
+        }
+
+        .rank-col {
+            font-weight: 800;
+            font-size: 1.2rem !important;
+            width: 80px;
+        }
+
+        .score-col {
+            font-weight: 800;
+            color: var(--primary-light);
+        }
+
+        .badge-ai {
+            background-color: var(--current-color);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Settings Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn">☀️</button>
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn">📺</button>
+    </div>
+
+    <div class="subpage-container" style="max-width: 900px;">
+        <header class="back-header">
+            <a href="index.html" class="btn-wood" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">🏰 Return to Keep</a>
+            <h2 class="subpage-title">Royal Leaderboard</h2>
+            <div style="width: 130px;"></div>
+        </header>
+
+        <main class="glass-card" style="padding: 1.5rem 2rem;">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.5rem; text-transform: uppercase; font-weight:800; margin-bottom: 0.3rem;">Record of Heroes</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">The brave knights who successfully guided their board campaign</p>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th class="rank-col">Rank</th>
+                            <th>Knight Name</th>
+                            <th>Grid Size</th>
+                            <th>Moves</th>
+                            <th>Time Spent</th>
+                            <th>High Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- Populated by leaderboard.js -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/leaderboard.js"></script>
+</body>
+</html>

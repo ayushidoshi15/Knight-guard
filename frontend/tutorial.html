@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Academy & Tutorial</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/game.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+
+    <!-- Settings Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn">☀️</button>
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn">📺</button>
+    </div>
+
+    <div class="subpage-container">
+        <!-- Back Navigation Header -->
+        <header class="back-header">
+            <a href="index.html" class="btn-wood" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">🏰 Return to Keep</a>
+            <h2 class="subpage-title">Interactive Academy</h2>
+            <div style="width: 130px;"></div>
+        </header>
+
+        <div class="game-layout">
+            
+            <!-- Left Side: Interactive 5x5 Board -->
+            <div class="board-container">
+                <div class="glass-card" style="padding: 1rem; text-align: center; width: 100%; max-width: 450px;">
+                    <h3 style="font-size:1.1rem; text-transform:uppercase; font-weight:800;">L-Shape Playground</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 0.5rem;">Click on any tile to see the valid Knight movements</p>
+                </div>
+
+                <div class="chessboard-wrapper" style="border-color: var(--primary-light);">
+                    <div id="demo-board" class="chessboard" style="width: min(50vh, 400px); height: min(50vh, 400px);"></div>
+                </div>
+
+                <div class="glass-card" style="width: 100%; max-width: 450px; padding: 1.2rem;">
+                    <h4 class="stack-title">Active Target Formulas</h4>
+                    <ul id="move-formulas" style="list-style-type: none; font-size: 0.85rem; color: var(--text-muted); padding-left: 0;">
+                        <!-- Populated by tutorial.js -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Side: Educational Backtracking Content -->
+            <div class="glass-card" style="display:flex; flex-direction:column; gap:1.5rem;">
+                <div class="panel-header">
+                    <span>Backtracking Guide</span>
+                    <span class="badge-info">Lesson Book</span>
+                </div>
+
+                <div class="explanation-box" style="font-size: 0.95rem;">
+                    <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--primary); margin-bottom: 0.5rem;">What is Backtracking?</h3>
+                    <p style="margin-bottom: 1rem;">
+                        Backtracking is a **recursive search algorithm** that solves problems by building candidates incrementally and abandoning them ("backtracking") as soon as it determines they cannot lead to a valid solution.
+                    </p>
+                    <p style="margin-bottom: 1.2rem;">
+                        In our **Knight's Tour** game, the knight must visit every tile once. When the Knight hits a dead end (no unvisited L-tiles are reachable), the algorithm returns to the previous step, marks the path as invalid (turns it red), and tries an alternative move.
+                    </p>
+
+                    <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--primary); margin-bottom: 0.5rem;">L-Shape Offsets</h3>
+                    <p style="margin-bottom: 1rem;">
+                        The Knight moves exactly 2 squares in one dimension and 1 square in the orthogonal dimension. This yields 8 offsets:
+                    </p>
+                    <div class="code-panel" style="font-size: 0.8rem; margin-bottom: 1.2rem;">
+                        DX = [ 2,  2, -2, -2,  1,  1, -1, -1 ]<br>
+                        DY = [ 1, -1,  1, -1,  2, -2,  2, -2 ]
+                    </div>
+
+                    <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--primary); margin-bottom: 0.5rem;">Warnsdorff's Heuristic</h3>
+                    <p>
+                        Pure depth-first backtracking takes exponential time. To speed it up, we implement **Warnsdorff's rule**: at each tile, the knight chooses the move that has the *fewest onward moves* available.
+                    </p>
+                    <p style="margin-top: 0.5rem;">
+                        This reduces backtracking drastically, making even 8x8 grids solvable in milliseconds!
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/tutorial.js"></script>
+</body>
+</html>

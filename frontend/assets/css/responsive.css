@@ -1,0 +1,97 @@
+/* --- RESPONSIVE MEDIA QUERIES --- */
+
+/* Desktop / Laptops (under 1200px) */
+@media (max-width: 1200px) {
+    .game-layout {
+        grid-template-columns: 1fr 400px;
+        gap: 1.5rem;
+    }
+}
+
+/* Tablets (under 992px) */
+@media (max-width: 992px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .educational-panel {
+        height: auto;
+        max-height: 500px;
+    }
+
+    .game-title {
+        font-size: 3rem;
+    }
+    
+    .game-subtitle {
+        font-size: 1.2rem;
+        letter-spacing: 2px;
+    }
+}
+
+/* Mobile Devices (under 600px) */
+@media (max-width: 600px) {
+    .landing-container {
+        padding: 1rem;
+    }
+
+    .game-title {
+        font-size: 2.2rem;
+        letter-spacing: 1px;
+    }
+
+    .game-subtitle {
+        font-size: 1rem;
+    }
+
+    .glass-card {
+        padding: 1.2rem;
+    }
+
+    .stats-ribbon {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .stat-val {
+        font-size: 1.3rem;
+    }
+
+    .chessboard {
+        width: 90vw;
+        height: 90vw;
+    }
+
+    .controls-ribbon {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .controls-ribbon button {
+        width: 100%;
+    }
+
+    .overlay-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .overlay-buttons {
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .subpage-container {
+        padding: 1.5rem 1rem;
+    }
+
+    .back-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .subpage-title {
+        font-size: 1.8rem;
+    }
+}

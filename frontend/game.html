@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Defend the Kingdom</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/game.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+
+    <!-- Settings Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn">☀️</button>
+        <button id="mute-btn" class="icon-btn">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn">📺</button>
+    </div>
+
+    <div class="subpage-container">
+        <!-- Back Navigation Header -->
+        <header class="back-header">
+            <a href="index.html" class="btn-wood" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">🏰 Return to Keep</a>
+            <h2 class="subpage-title">Defend the Kingdom</h2>
+            <div style="width: 130px;"></div> <!-- visual spacer -->
+        </header>
+
+        <!-- Stats Ribbon -->
+        <div class="glass-card stats-ribbon" style="margin-bottom: 1.5rem;">
+            <div class="stat-box">
+                <span class="stat-label">Timer</span>
+                <span id="timer-val" class="stat-val">00:00</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Moves</span>
+                <span id="moves-val" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Score</span>
+                <span id="score-val" class="stat-val">0</span>
+            </div>
+        </div>
+
+        <!-- Main Gameplay Section -->
+        <div class="game-layout">
+            
+            <!-- Left Side: Interactive Chessboard -->
+            <div class="board-container">
+                <div class="chessboard-wrapper">
+                    <!-- Transparent canvas layered exactly over grid to render path lines -->
+                    <canvas id="path-canvas" style="position: absolute; top: 15px; left: 15px; pointer-events: none; z-index: 10;"></canvas>
+                    <div id="chessboard" class="chessboard"></div>
+                </div>
+
+                <!-- Game Playback Controls -->
+                <div class="controls-ribbon">
+                    <button id="btn-backtrack" class="btn-wood" style="background: linear-gradient(185deg, #1b5e20 0%, #0d5302 100%); border-color: #4caf50;">🛡 Run Solver</button>
+                    <button id="btn-hint" class="btn-wood">💡 Hint</button>
+                    <button id="btn-undo" class="btn-wood">↩ Undo</button>
+                    <button id="btn-restart" class="btn-wood">🔄 Restart</button>
+                </div>
+
+                <!-- Simulation Speed Overlay Actions -->
+                <div class="glass-card" style="display:flex; align-items:center; gap:1.5rem; width:100%; max-width:600px; padding:0.8rem 1.5rem;">
+                    <span style="font-weight: 800; font-size:0.9rem; text-transform: uppercase;">Solver Speed:</span>
+                    <button id="btn-step-bwd" class="icon-btn" title="Step Backward">⏮</button>
+                    <button id="btn-play" class="btn-wood" style="padding:0.4rem 1.2rem; font-size:0.9rem;">▶ Play</button>
+                    <button id="btn-step-fwd" class="icon-btn" title="Step Forward">⏭</button>
+                    <input type="range" id="speed-slider" min="1" max="10" value="7" style="flex:1; accent-color: var(--primary);">
+                </div>
+            </div>
+
+            <!-- Right Side: Educational Backtracking Panel -->
+            <div class="glass-card educational-panel">
+                <div class="panel-header">
+                    <span>Backtracking Engine</span>
+                    <span class="badge-info">Recursion visualizer</span>
+                </div>
+
+                <!-- Stack Trace -->
+                <div>
+                    <h4 class="stack-title">Call Stack</h4>
+                    <div id="stack-frames" class="stack-visualizer">
+                        <div id="stack-empty" style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding:2rem 0;">
+                            Stack is currently empty. Run the solver!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Highlighting Pseudocode -->
+                <div>
+                    <h4 class="stack-title">Algorithm Pseudocode</h4>
+                    <div class="code-panel">
+                        <div class="code-line">1: function solveKnightTour(x, y, count):</div>
+                        <div class="code-line">&nbsp;&nbsp; if count == targetCount: return true</div>
+                        <div class="code-line">&nbsp;&nbsp; for each L-move in possibleMoves:</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp; nx = x + dx, ny = y + dy</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp; if isValid(nx, ny):</div>
+                        <div class="code-line" style="color: var(--visited-color);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; visited[nx][ny] = true</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if solveKnight(nx, ny, count + 1): return true</div>
+                        <div class="code-line" style="color: var(--backtrack-color);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; visited[nx][ny] = false // Backtrack</div>
+                        <div class="code-line">&nbsp;&nbsp; return false // Dead end</div>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div class="explanation-box">
+                    <h4 class="stack-title" style="margin-bottom:0.4rem;">Status Summary</h4>
+                    <p style="font-size:0.9rem; margin-bottom:0.8rem;">
+                        Steps run: <strong id="step-val">0</strong> &nbsp;|&nbsp; Depth level: <strong id="depth-val">0</strong>
+                    </p>
+                    <h4 class="stack-title" style="margin-bottom:0.4rem;">Complexity</h4>
+                    <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:left;">
+                        <tr style="border-bottom: 1px solid var(--border-card);">
+                            <th style="padding:0.3rem 0;">Time Complexity:</th>
+                            <td style="font-family:monospace; padding:0.3rem 0;">O(8^(N^2))</td>
+                        </tr>
+                        <tr>
+                            <th style="padding:0.3rem 0;">Space Complexity:</th>
+                            <td style="font-family:monospace; padding:0.3rem 0;">O(N^2)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Victory Screen Overlay Modal -->
+    <div id="win-overlay" class="overlay-screen">
+        <div class="glass-card overlay-card victory">
+            <h2>Campaign Success!</h2>
+            <p>The Knight successfully guarded all tiles of the kingdom.</p>
+            <div class="overlay-stats">
+                <div>Moves: <strong data-fill="moves">0</strong></div>
+                <div>Time: <strong data-fill="time">0s</strong></div>
+                <div>Coins: <strong data-fill="coins">0</strong></div>
+                <div>Score: <strong data-fill="score">0</strong></div>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display:block; font-size:0.85rem; margin-bottom:0.4rem; font-weight:600;">Enter Username for Leaderboard:</label>
+                <input type="text" placeholder="Brave Knight" style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border-card); background:rgba(255,255,255,0.1); color:inherit; text-align:center; font-weight:800;">
+            </div>
+            <div class="overlay-buttons">
+                <button class="btn-submit-score btn-wood">⚔ Log Score</button>
+                <button class="btn-close-overlay btn-wood" style="background:transparent; border-color:var(--primary); color:var(--text-main); text-shadow:none;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen Overlay Modal -->
+    <div id="lose-overlay" class="overlay-screen">
+        <div class="glass-card overlay-card gameover">
+            <h2>Stuck in Dead End</h2>
+            <p>The Knight cannot make any more valid L-moves.</p>
+            <div class="overlay-stats">
+                <div>Moves: <strong data-fill="moves">0</strong></div>
+                <div>Time: <strong data-fill="time">0s</strong></div>
+                <div>Coins: <strong data-fill="coins">0</strong></div>
+                <div>Score: <strong data-fill="score">0</strong></div>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display:block; font-size:0.85rem; margin-bottom:0.4rem; font-weight:600;">Enter Username for Leaderboard:</label>
+                <input type="text" placeholder="Brave Knight" style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border-card); background:rgba(255,255,255,0.1); color:inherit; text-align:center; font-weight:800;">
+            </div>
+            <div class="overlay-buttons">
+                <button class="btn-submit-score btn-wood">⚔ Log Score</button>
+                <button class="btn-close-overlay btn-wood" style="background:transparent; border-color:var(--primary); color:var(--text-main); text-shadow:none;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/board.js"></script>
+    <script src="assets/js/knight.js"></script>
+    <script src="assets/js/backtracking.js"></script>
+    <script src="assets/js/animation.js"></script>
+    <script src="assets/js/game.js"></script>
+</body>
+</html>

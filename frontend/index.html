@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Guard - Backtracking Visualization Game</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <style>
+        .user-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+            font-family: var(--font-main);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- User Authentication Session Status -->
+    <div class="user-bar" id="user-bar"></div>
+
+    <!-- Theme & Sound Toolbar -->
+    <div class="settings-bar">
+        <button id="theme-btn" class="icon-btn" title="Toggle Light/Dark Theme">☀️</button>
+        <button id="mute-btn" class="icon-btn" title="Mute Sounds">🔊</button>
+        <button id="fullscreen-btn" class="icon-btn" title="Toggle Fullscreen">📺</button>
+    </div>
+
+    <!-- Parallax Background and Clouds -->
+    <div class="landing-container">
+        <div class="moving-clouds cloud-drift" style="background: url('assets/images/background.jpg') repeat-x; background-size: cover; opacity: 0.15;"></div>
+        
+        <header class="hero-section">
+            <div class="shield-logo"></div>
+            <div>
+                <h1 class="game-title">Knight Guard</h1>
+                <p class="game-subtitle">Backtracking Visualization</p>
+            </div>
+        </header>
+
+        <!-- Main Selector Card -->
+        <main class="glass-card menu-card">
+            <section style="display:flex; flex-direction:column; gap:0.5rem; text-align:center;">
+                <h3 style="font-weight: 800; font-size: 1.3rem; text-transform: uppercase;">Select Board Size</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Configure the size of the kingdom grid for the Knight's Tour</p>
+            </section>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 0.5rem;">
+                <label class="level-option" style="text-align: center; border: 1px solid var(--border-card); border-radius: 8px; padding: 0.8rem; cursor: pointer; background: var(--bg-card); transition: var(--transition-smooth);">
+                    <input type="radio" name="size-select" value="5" checked style="display:none;">
+                    <div style="font-weight:800; font-size:1.1rem;">5 x 5</div>
+                    <div style="font-size:0.75rem; color: var(--text-muted);">Easy</div>
+                </label>
+                <label class="level-option" style="text-align: center; border: 1px solid var(--border-card); border-radius: 8px; padding: 0.8rem; cursor: pointer; background: var(--bg-card); transition: var(--transition-smooth);">
+                    <input type="radio" name="size-select" value="6" style="display:none;">
+                    <div style="font-weight:800; font-size:1.1rem;">6 x 6</div>
+                    <div style="font-size:0.75rem; color: var(--text-muted);">Medium</div>
+                </label>
+                <label class="level-option" style="text-align: center; border: 1px solid var(--border-card); border-radius: 8px; padding: 0.8rem; cursor: pointer; background: var(--bg-card); transition: var(--transition-smooth);">
+                    <input type="radio" name="size-select" value="8" style="display:none;">
+                    <div style="font-weight:800; font-size:1.1rem;">8 x 8</div>
+                    <div style="font-size:0.75rem; color: var(--text-muted);">Hard</div>
+                </label>
+            </div>
+
+            <!-- Custom board sizing input -->
+            <div style="display:flex; flex-direction:column; gap:0.5rem; padding: 0.5rem 0;">
+                <label style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:600;">
+                    <span>Or Custom Board Size:</span>
+                    <span id="custom-val">5 x 5</span>
+                </label>
+                <input type="range" id="custom-slider" min="4" max="10" value="5" step="1" style="width:100%; accent-color: var(--primary);">
+            </div>
+
+            <nav class="menu-buttons">
+                <button id="start-game-btn" class="btn-wood">🛡 Start Campaign</button>
+                <a href="tutorial.html" class="btn-wood" style="background: rgba(255,255,255,0.05); border: 2px solid var(--primary); color: var(--primary); text-shadow:none;">📖 Interactive Tutorial</a>
+                <a href="leaderboard.html" class="btn-wood" style="background: rgba(255,255,255,0.05); border: 2px solid var(--primary); color: var(--primary); text-shadow:none;">🏆 Leaderboard</a>
+                <a href="about.html" class="btn-wood" style="background: rgba(255,255,255,0.05); border: 2px solid var(--primary); color: var(--primary); text-shadow:none;">ℹ About Project</a>
+            </nav>
+        </main>
+    </div>
+
+    <!-- UI Script Loader -->
+    <script src="assets/js/ui.js"></script>
+        // Logout Handler
+        window.handleLogout = function() {
+            if (window.KnightGuardUI) {
+                window.KnightGuardUI.playClick();
+            }
+            localStorage.removeItem("loggedInUser");
+            window.location.reload();
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.KnightGuardUI) {
+                window.KnightGuardUI.init();
+            }
+
+            // Populate User Session Bar
+            const userBar = document.getElementById("user-bar");
+            const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+            if (loggedInUser) {
+                userBar.innerHTML = `
+                    <div class="glass-card" style="padding: 0.5rem 1rem; display: flex; align-items: center; gap: 10px; border-radius: 8px; font-size: 0.9rem; box-shadow: 0 4px 8px var(--shadow-color);">
+                        <span style="color: var(--accent); font-weight: 800;">🛡 ${loggedInUser.username}</span>
+                        <span style="opacity: 0.6;">|</span>
+                        <span>High Score: <strong style="color: var(--primary-light);">${loggedInUser.highScore} pts</strong></span>
+                        <span style="opacity: 0.6;">|</span>
+                        <button onclick="handleLogout()" style="background: transparent; border: none; color: var(--backtrack-color); font-weight: 800; cursor: pointer; font-family: inherit; font-size: inherit; text-decoration: underline; padding: 0;">Logout</button>
+                    </div>
+                `;
+            } else {
+                userBar.innerHTML = `
+                    <a href="login.html" class="btn-wood" style="padding: 0.5rem 1.2rem; font-size: 0.9rem; border-radius: 8px;">🔑 Login / Register</a>
+                `;
+            }
+            
+            const startBtn = document.getElementById("start-game-btn");
+            const options = document.querySelectorAll("input[name='size-select']");
+            const labels = document.querySelectorAll(".level-option");
+            const customSlider = document.getElementById("custom-slider");
+            const customLabel = document.getElementById("custom-val");
+
+            let currentSelection = "5";
+
+            // Level selection visuals
+            function selectOption(val) {
+                currentSelection = val;
+                labels.forEach(l => {
+                    const inp = l.querySelector("input");
+                    if (inp.value === val) {
+                        l.style.borderColor = "var(--primary)";
+                        l.style.backgroundColor = "var(--border-card)";
+                        l.style.boxShadow = "0 0 10px var(--accent-glow)";
+                    } else {
+                        l.style.borderColor = "var(--border-card)";
+                        l.style.backgroundColor = "var(--bg-card)";
+                        l.style.boxShadow = "none";
+                    }
+                });
+            }
+
+            options.forEach(opt => {
+                opt.addEventListener("change", (e) => {
+                    window.KnightGuardUI.playClick();
+                    selectOption(e.target.value);
+                });
+            });
+
+            customSlider.addEventListener("input", (e) => {
+                const val = e.target.value;
+                customLabel.textContent = `${val} x ${val}`;
+                currentSelection = "custom";
+                labels.forEach(l => {
+                    l.style.borderColor = "var(--border-card)";
+                    l.style.backgroundColor = "var(--bg-card)";
+                    l.style.boxShadow = "none";
+                });
+            });
+
+            // Initialize visual selection
+            selectOption("5");
+
+            // Direct start handler
+            startBtn.addEventListener("click", () => {
+                window.KnightGuardUI.playClick();
+                let url = "game.html?size=" + currentSelection;
+                if (currentSelection === "custom") {
+                    url += "&customSize=" + customSlider.value;
+                }
+                setTimeout(() => {
+                    window.location.href = url;
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>
